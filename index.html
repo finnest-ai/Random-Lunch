@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Random Lunch Ladder | 점심 사다리 타기</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <div class="container fade-in">
+        <header>
+            <h1>피네스트 - 랜덤런치</h1>
+        </header>
+
+        <section class="setup-card">
+            <div class="input-group">
+                <label>참여자 관리</label>
+                <div class="tag-input-container">
+                    <input type="text" id="new-name-input" placeholder="이름 입력...">
+                    <button id="add-name-btn" class="mini-btn">추가</button>
+                </div>
+                <div id="name-tags" class="tags-container">
+                    <!-- Tags will be injected here -->
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="names-input">대량 가져오기 (쉼표 구분)</label>
+                <textarea id="names-input" placeholder="김철수, 이영희, 박지민..."></textarea>
+                <button id="import-btn" class="mini-btn secondary-btn">가져오기</button>
+            </div>
+
+            <div class="input-group">
+                <label>슬랙 연동 (Optional)</label>
+                <input type="text" id="slack-webhook-input" placeholder="Slack Incoming Webhook URL 입력...">
+            </div>
+
+            <div class="controls">
+                <div class="number-input">
+                    <label for="group-size">그룹 크기:</label>
+                    <input type="number" id="group-size" min="2" max="10" value="4">
+                </div>
+                <button id="start-btn">사다리 생성하기</button>
+            </div>
+        </section>
+
+        <div id="game-container">
+            <canvas id="ladder-canvas"></canvas>
+        </div>
+    </div>
+
+    <div id="results-overlay">
+        <div class="results-content">
+            <h2>그룹 추첨 결과</h2>
+            <div id="group-list" class="group-grid">
+                <!-- Results will be injected here -->
+            </div>
+            <div class="modal-footer">
+                <button id="send-slack-btn" class="secondary-btn">Slack으로 결과 전송</button>
+                <button class="close-btn" id="close-results">닫기 및 다시 시작</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="./main.js"></script>
+</body>
+</html>
