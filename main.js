@@ -11,6 +11,7 @@ const closeResultsBtn = document.getElementById('close-results');
 // New UI elements
 const newNameInput = document.getElementById('new-name-input');
 const addNameBtn = document.getElementById('add-name-btn');
+const clearNamesBtn = document.getElementById('clear-names-btn');
 const nameTagsContainer = document.getElementById('name-tags');
 const importBtn = document.getElementById('import-btn');
 const slackWebhookInput = document.getElementById('slack-webhook-input');
@@ -99,6 +100,14 @@ function addName() {
 addNameBtn.addEventListener('click', addName);
 newNameInput.addEventListener('keypress', (e) => {
     if (e.key === 'Enter') addName();
+});
+
+clearNamesBtn.addEventListener('click', () => {
+    if (names.length > 0 && confirm('정말로 모든 참여자를 삭제하시겠습니까?')) {
+        names = [];
+        saveToStorage();
+        renderTags();
+    }
 });
 
 // Remove via tag
