@@ -16,13 +16,24 @@ const importBtn = document.getElementById('import-btn');
 const slackWebhookInput = document.getElementById('slack-webhook-input');
 const sendSlackBtn = document.getElementById('send-slack-btn');
 
+// Food category UI elements
+const newFoodInput = document.getElementById('new-food-input');
+const addFoodBtn = document.getElementById('add-food-btn');
+const foodTagsContainer = document.getElementById('food-tags');
+const spinFoodBtn = document.getElementById('spin-food-btn');
+
+const DEFAULT_FOOD_CATEGORIES = ['한식', '일식', '중식', '아시아식', '양식'];
+
 let names = []; // Current list of people for the game
+let foodCategories = [...DEFAULT_FOOD_CATEGORIES];
 let groupSize = 4;
 let groupSlots = []; // Assigned group for each bottom rail
 let ladder = [];
 let paths = []; // Maps start index to end index
 let isAnimating = false;
+let isRouletteSpinning = false;
 let currentGroups = []; // Store current results for Slack
+let currentFoodResults = []; // Store food results for Slack
 
 // Config colors
 const COLORS = [
@@ -34,11 +45,15 @@ const COLORS = [
 document.addEventListener('DOMContentLoaded', () => {
     const savedNames = localStorage.getItem('lunch_ladder_names');
     if (savedNames) {
-        // We persist the 'source' list of names
         const persistedNames = JSON.parse(savedNames);
         names = persistedNames;
         renderTags();
     }
+    const savedFoods = localStorage.getItem('lunch_ladder_foods');
+    if (savedFoods) {
+        foodCategories = JSON.parse(savedFoods);
+    }
+    renderFoodTags();
     const savedSlack = localStorage.getItem('lunch_ladder_slack_url');
     if (savedSlack) {
         slackWebhookInput.value = savedSlack;
@@ -47,6 +62,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
 function saveToStorage() {
     localStorage.setItem('lunch_ladder_names', JSON.stringify(names));
+}
+
+function saveFoodsToStorage() {
+    localStorage.setItem('lunch_ladder_foods', JSON.stringify(foodCategories));
 }
 
 slackWebhookInput.addEventListener('change', () => {
@@ -104,6 +123,44 @@ importBtn.addEventListener('click', () => {
     }
 });
 
+// ─── Food Category Management ─────────────────────────────────────────
+function renderFoodTags() {
+    foodTagsContainer.innerHTML = '';
+    foodCategories.forEach((food, index) => {
+        const tag = document.createElement('div');
+        tag.className = 'name-tag food-tag';
+        tag.innerHTML = `
+            <span>${food}</span>
+            <div class="remove-tag" data-food-index="${index}">×</div>
+        `;
+        foodTagsContainer.appendChild(tag);
+    });
+}
+
+function addFood() {
+    const val = newFoodInput.value.trim();
+    if (val && !foodCategories.includes(val)) {
+        foodCategories.push(val);
+        newFoodInput.value = '';
+        saveFoodsToStorage();
+        renderFoodTags();
+    }
+}
+
+addFoodBtn.addEventListener('click', addFood);
+newFoodInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') addFood();
+});
+
+foodTagsContainer.addEventListener('click', (e) => {
+    if (e.target.classList.contains('remove-tag')) {
+        const index = parseInt(e.target.dataset.foodIndex);
+        foodCategories.splice(index, 1);
+        saveFoodsToStorage();
+        renderFoodTags();
+    }
+});
+
 startBtn.addEventListener('click', () => {
     if (isAnimating) return;
     
@@ -133,10 +190,10 @@ function initLadder() {
     const numRails = names.length;
     const numSteps = 15; // Vertical complexity
     
-    const padding = 60;
-    const railSpacing = Math.max(80, (window.innerWidth * 0.8) / numRails);
+    const padding = 40;
+    const railSpacing = Math.max(50, Math.min(80, (window.innerWidth * 0.85) / numRails));
     canvas.width = (numRails - 1) * railSpacing + (padding * 2);
-    canvas.height = numSteps * 40 + (padding * 4);
+    canvas.height = numSteps * 35 + (padding * 4);
     
     ladder = [];
     for (let s = 0; s < numSteps; s++) {
@@ -212,16 +269,16 @@ function drawLadder(showPaths = false) {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const numRails = names.length;
     const numSteps = ladder.length;
-    const railSpacing = (canvas.width - 120) / (numRails - 1);
-    const startX = 60;
-    const startY = 80;
-    const stepH = 40;
+    const railSpacing = (canvas.width - 80) / (numRails - 1);
+    const startX = 40;
+    const startY = 60;
+    const stepH = 35;
 
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 3;
     ctx.lineCap = 'round';
 
-    ctx.font = 'bold 14px Outfit';
+    ctx.font = 'bold 11px Outfit';
     ctx.fillStyle = 'white';
     ctx.textAlign = 'center';
 
@@ -231,9 +288,9 @@ function drawLadder(showPaths = false) {
         ctx.moveTo(x, startY);
         ctx.lineTo(x, startY + numSteps * stepH);
         ctx.stroke();
-        ctx.fillText(names[i], x, startY - 20);
-        ctx.fillStyle = 'var(--accent)';
-        ctx.fillText(`G${groupSlots[i]}`, x, startY + numSteps * stepH + 30);
+        ctx.fillText(names[i], x, startY - 15);
+        ctx.fillStyle = '#6e8cfa';
+        ctx.fillText(`G${groupSlots[i]}`, x, startY + numSteps * stepH + 25);
         ctx.fillStyle = 'white';
     }
 
@@ -254,10 +311,10 @@ function animatePath(startIndex, color) {
     return new Promise(resolve => {
         const numRails = names.length;
         const numSteps = ladder.length;
-        const railSpacing = (canvas.width - 120) / (numRails - 1);
-        const startX = 60;
-        const startY = 80;
-        const stepH = 40;
+        const railSpacing = (canvas.width - 80) / (numRails - 1);
+        const startX = 40;
+        const startY = 60;
+        const stepH = 35;
 
         const pathPoints = [];
         let cCol = startIndex;
@@ -282,8 +339,8 @@ function animatePath(startIndex, color) {
                 const endCol = paths[startIndex];
                 const groupNum = groupSlots[endCol];
                 ctx.fillStyle = color;
-                ctx.font = 'bold 20px Outfit';
-                ctx.fillText(groupNum, pathPoints[pIdx].x, pathPoints[pIdx].y + 25);
+                ctx.font = 'bold 16px Outfit';
+                ctx.fillText(groupNum, pathPoints[pIdx].x, pathPoints[pIdx].y + 20);
                 resolve();
                 return;
             }
@@ -291,7 +348,7 @@ function animatePath(startIndex, color) {
             const p2 = pathPoints[pIdx + 1];
             ctx.beginPath();
             ctx.strokeStyle = color;
-            ctx.lineWidth = 4;
+            ctx.lineWidth = 3;
             ctx.moveTo(p1.x, p1.y);
             ctx.lineTo(p2.x, p2.y);
             ctx.stroke();
@@ -304,6 +361,7 @@ function animatePath(startIndex, color) {
 
 function showResults() {
     currentGroups = [];
+    currentFoodResults = [];
     names.forEach((name, i) => {
         const endCol = paths[i];
         const groupNum = groupSlots[endCol];
@@ -321,10 +379,90 @@ function showResults() {
             <ul>
                 ${group.map(name => `<li>${name}</li>`).join('')}
             </ul>
+            <div class="food-roulette" id="food-roulette-${i}">
+                <div class="roulette-display">
+                    <span class="roulette-icon">🍽️</span>
+                    <span class="roulette-text">룰렛을 돌려주세요!</span>
+                </div>
+            </div>
         `;
         groupList.appendChild(card);
     });
     resultsOverlay.style.display = 'flex';
+    spinFoodBtn.disabled = false;
+    spinFoodBtn.textContent = '🎰 음식 룰렛 돌리기!';
+}
+
+// ─── Food Roulette ────────────────────────────────────────────────────
+const FOOD_EMOJIS = {
+    '한식': '🍚', '일식': '🍣', '중식': '🥟', '아시아식': '🍜', '양식': '🍝',
+    '패스트푸드': '🍔', '디저트': '🍰', '분식': '🍢', '베트남식': '🍲', '멕시칸': '🌮'
+};
+
+function getFoodEmoji(food) {
+    return FOOD_EMOJIS[food] || '🍽️';
+}
+
+spinFoodBtn.addEventListener('click', () => {
+    if (isRouletteSpinning) return;
+    if (foodCategories.length === 0) {
+        alert('음식 종류를 최소 1개 이상 추가해 주세요!');
+        return;
+    }
+    isRouletteSpinning = true;
+    spinFoodBtn.disabled = true;
+    spinFoodBtn.textContent = '🎰 돌리는 중...';
+    currentFoodResults = [];
+
+    const spinPromises = currentGroups.map((_, i) => spinRoulette(i));
+    Promise.all(spinPromises).then(() => {
+        isRouletteSpinning = false;
+        spinFoodBtn.disabled = false;
+        spinFoodBtn.textContent = '🎰 다시 돌리기!';
+    });
+});
+
+function spinRoulette(groupIndex) {
+    return new Promise(resolve => {
+        const display = document.querySelector(`#food-roulette-${groupIndex} .roulette-display`);
+        if (!display) { resolve(); return; }
+
+        const totalTicks = 20 + Math.floor(Math.random() * 10); // 20~29 ticks
+        let tick = 0;
+        let currentInterval = 50; // starts fast
+
+        display.classList.add('spinning');
+
+        function doTick() {
+            const randomFood = foodCategories[Math.floor(Math.random() * foodCategories.length)];
+            display.querySelector('.roulette-icon').textContent = getFoodEmoji(randomFood);
+            display.querySelector('.roulette-text').textContent = randomFood;
+            tick++;
+
+            if (tick >= totalTicks) {
+                // Final pick
+                const finalFood = foodCategories[Math.floor(Math.random() * foodCategories.length)];
+                display.querySelector('.roulette-icon').textContent = getFoodEmoji(finalFood);
+                display.querySelector('.roulette-text').textContent = finalFood;
+                display.classList.remove('spinning');
+                display.classList.add('landed');
+                currentFoodResults[groupIndex] = finalFood;
+                setTimeout(() => {
+                    display.classList.remove('landed');
+                    display.classList.add('result-glow');
+                }, 300);
+                resolve();
+                return;
+            }
+
+            // Ease out: slow down as we approach the end
+            const progress = tick / totalTicks;
+            currentInterval = 50 + Math.pow(progress, 2) * 250; // 50ms → ~300ms
+            setTimeout(doTick, currentInterval);
+        }
+
+        doTick();
+    });
 }
 
 sendSlackBtn.addEventListener('click', async () => {
@@ -348,11 +486,12 @@ sendSlackBtn.addEventListener('click', async () => {
     ];
 
     currentGroups.forEach((group, i) => {
+        const foodInfo = currentFoodResults[i] ? ` — ${getFoodEmoji(currentFoodResults[i])} ${currentFoodResults[i]}` : '';
         blocks.push({
             "type": "section",
             "text": {
                 "type": "mrkdwn",
-                "text": `*그룹 ${i + 1}*\n${group.join(', ')}`
+                "text": `*그룹 ${i + 1}${foodInfo}*\n${group.join(', ')}`
             }
         });
     });

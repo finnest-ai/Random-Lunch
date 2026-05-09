@@ -1,16 +1,17 @@
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap');
 
 :root {
-  --bg-color: #030e20;
-  --bg-glow: radial-gradient(circle at 50% -20%, #1e3a8a 0%, #030e20 70%);
-  --glass-bg: rgba(255, 255, 255, 0.03);
-  --glass-border: rgba(255, 255, 255, 0.1);
+  --bg-color: #050a18;
+  --bg-glow: radial-gradient(ellipse at 50% -10%, rgba(30, 58, 138, 0.25) 0%, #050a18 65%);
+  --glass-bg: rgba(255, 255, 255, 0.025);
+  --glass-border: rgba(255, 255, 255, 0.08);
   --primary: #ffffff;
-  --primary-text: #030e20;
-  --secondary: #0066ff;
-  --accent: #0066ff;
-  --text-main: #ffffff;
-  --text-dim: rgba(255, 255, 255, 0.6);
+  --primary-text: #050a18;
+  --secondary: #6e8cfa;
+  --accent: #6e8cfa;
+  --text-main: #f0f2f8;
+  --text-dim: rgba(255, 255, 255, 0.5);
+  --card-bg: rgba(17, 26, 53, 0.7);
   --font-main: 'Outfit', sans-serif;
 }
 
@@ -59,11 +60,12 @@ h1 {
 
 /* Setup Card */
 .setup-card {
-  background: transparent;
+  background: var(--card-bg);
   border: 1px solid var(--glass-border);
   border-radius: 16px;
   padding: 3rem;
   margin-bottom: 2rem;
+  backdrop-filter: blur(12px);
 }
 
 .input-group {
@@ -80,7 +82,7 @@ label {
   letter-spacing: 0.05em;
 }
 
-textarea, #new-name-input {
+textarea, #new-name-input, #new-food-input {
   width: 100%;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid var(--glass-border);
@@ -93,7 +95,7 @@ textarea, #new-name-input {
   resize: vertical;
 }
 
-textarea:focus, #new-name-input:focus {
+textarea:focus, #new-name-input:focus, #new-food-input:focus {
   outline: none;
   border-color: var(--secondary);
 }
@@ -132,12 +134,12 @@ button {
   font-size: 1rem;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.25s ease;
 }
 
 button:hover {
-  transform: translateY(-1px);
-  filter: brightness(0.9);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
 }
 
 .mini-btn {
@@ -146,13 +148,14 @@ button:hover {
 
 .secondary-btn {
   background: transparent;
-  border: 1px solid #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
   color: #ffffff;
 }
 
 .secondary-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  filter: none;
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow: none;
 }
 
 /* Tags Management */
@@ -209,7 +212,7 @@ button:hover {
 #ladder-canvas {
   display: block;
   margin: 0 auto;
-  background: rgba(255, 255, 255, 0.01);
+  background: rgba(10, 17, 40, 0.6);
   border: 1px solid var(--glass-border);
   border-radius: 12px;
 }
@@ -222,8 +225,8 @@ button:hover {
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(3, 14, 32, 0.95);
-  backdrop-filter: blur(10px);
+  background: rgba(5, 10, 24, 0.96);
+  backdrop-filter: blur(16px);
   z-index: 100;
   justify-content: center;
   align-items: center;
@@ -269,11 +272,12 @@ button:hover {
 }
 
 .group-card {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--card-bg);
   border: 1px solid var(--glass-border);
   border-radius: 12px;
   padding: 2rem;
   text-align: left;
+  backdrop-filter: blur(8px);
 }
 
 .group-card h3 {
@@ -290,7 +294,7 @@ button:hover {
 
 .group-card li {
   padding: 0.5rem 0;
-  color: #ffffff;
+  color: var(--text-main);
   font-size: 1.1rem;
 }
 
@@ -306,6 +310,150 @@ button:hover {
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+/* Food Tags */
+.food-tag {
+  background: rgba(110, 140, 250, 0.12) !important;
+  border-color: rgba(110, 140, 250, 0.25) !important;
+}
+
+/* Tag Input Container */
+.tag-input-container {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.tag-input-container input {
+  flex: 1;
+}
+
+/* Slack Input */
+#slack-webhook-input {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  padding: 1rem;
+  color: white;
+  font-family: inherit;
+  font-size: 1rem;
+  transition: all 0.2s ease;
+}
+
+#slack-webhook-input:focus {
+  outline: none;
+  border-color: var(--secondary);
+}
+
+/* Food Roulette inside group cards */
+.food-roulette {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--glass-border);
+}
+
+.roulette-display {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 10px;
+  border: 1px solid var(--glass-border);
+  transition: all 0.3s ease;
+  min-height: 52px;
+}
+
+.roulette-icon {
+  font-size: 1.6rem;
+  line-height: 1;
+  transition: transform 0.15s ease;
+}
+
+.roulette-text {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-dim);
+  transition: all 0.15s ease;
+}
+
+/* Spinning state */
+.roulette-display.spinning {
+  border-color: var(--accent);
+  box-shadow: 0 0 16px rgba(110, 140, 250, 0.2);
+}
+
+.roulette-display.spinning .roulette-icon {
+  animation: shake 0.12s ease-in-out infinite alternate;
+}
+
+.roulette-display.spinning .roulette-text {
+  color: #ffffff;
+}
+
+@keyframes shake {
+  0% { transform: rotate(-8deg) scale(1.1); }
+  100% { transform: rotate(8deg) scale(1.1); }
+}
+
+/* Landed state */
+.roulette-display.landed {
+  animation: bounce 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  border-color: #10b981;
+  background: rgba(16, 185, 129, 0.1);
+}
+
+.roulette-display.landed .roulette-text {
+  color: #10b981;
+  font-size: 1.15rem;
+}
+
+@keyframes bounce {
+  0% { transform: scale(0.95); }
+  50% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+/* Result glow (final) */
+.roulette-display.result-glow {
+  border-color: #10b981;
+  background: rgba(16, 185, 129, 0.08);
+  box-shadow: 0 0 20px rgba(16, 185, 129, 0.15);
+}
+
+.roulette-display.result-glow .roulette-text {
+  color: #10b981;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.roulette-display.result-glow .roulette-icon {
+  font-size: 1.8rem;
+}
+
+/* Spin button accent */
+#spin-food-btn {
+  background: linear-gradient(135deg, #0066ff, #6633ff);
+  color: white;
+  font-size: 1.05rem;
+  padding: 1rem 2.5rem;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+#spin-food-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(110, 140, 250, 0.35);
+}
+
+#spin-food-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
 }
 
 /* Responsive */

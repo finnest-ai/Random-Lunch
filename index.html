@@ -35,6 +35,17 @@
                 <input type="text" id="slack-webhook-input" placeholder="Slack Incoming Webhook URL 입력...">
             </div>
 
+            <div class="input-group">
+                <label>음식 종류 관리</label>
+                <div class="tag-input-container">
+                    <input type="text" id="new-food-input" placeholder="음식 종류 입력...">
+                    <button id="add-food-btn" class="mini-btn">추가</button>
+                </div>
+                <div id="food-tags" class="tags-container">
+                    <!-- Food tags will be injected here -->
+                </div>
+            </div>
+
             <div class="controls">
                 <div class="number-input">
                     <label for="group-size">그룹 크기:</label>
@@ -56,6 +67,7 @@
                 <!-- Results will be injected here -->
             </div>
             <div class="modal-footer">
+                <button id="spin-food-btn">🎰 음식 룰렛 돌리기!</button>
                 <button id="send-slack-btn" class="secondary-btn">Slack으로 결과 전송</button>
                 <button class="close-btn" id="close-results">닫기 및 다시 시작</button>
             </div>
