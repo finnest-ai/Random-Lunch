@@ -192,7 +192,43 @@ button:hover {
   gap: 0.5rem;
   font-size: 0.9rem;
   border: 1px solid var(--glass-border);
+  cursor: pointer;
+  transition: all 0.2s ease;
   animation: tagPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.name-tag:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.name-tag span {
+  pointer-events: none;
+}
+
+.sub-label {
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  margin-bottom: 0.5rem;
+}
+
+.mt-3 {
+  margin-top: 1rem;
+}
+
+.inactive-container {
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px dashed rgba(255, 255, 255, 0.1);
+}
+
+.inactive-tag {
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-dim);
+  border-color: rgba(255, 255, 255, 0.05);
+}
+
+.inactive-tag:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.8);
 }
 
 @keyframes tagPop {

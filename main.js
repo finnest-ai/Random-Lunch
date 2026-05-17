@@ -13,6 +13,7 @@ const newNameInput = document.getElementById('new-name-input');
 const addNameBtn = document.getElementById('add-name-btn');
 const clearNamesBtn = document.getElementById('clear-names-btn');
 const nameTagsContainer = document.getElementById('name-tags');
+const inactiveTagsContainer = document.getElementById('inactive-tags');
 const importBtn = document.getElementById('import-btn');
 const slackWebhookInput = document.getElementById('slack-webhook-input');
 const sendSlackBtn = document.getElementById('send-slack-btn');
@@ -26,6 +27,7 @@ const spinFoodBtn = document.getElementById('spin-food-btn');
 const DEFAULT_FOOD_CATEGORIES = ['한식', '일식', '중식', '아시아식', '양식'];
 
 let names = []; // Current list of people for the game
+let inactiveNames = []; // Benched people not in current game
 let foodCategories = [...DEFAULT_FOOD_CATEGORIES];
 let groupSize = 4;
 let groupSlots = []; // Assigned group for each bottom rail
@@ -48,8 +50,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (savedNames) {
         const persistedNames = JSON.parse(savedNames);
         names = persistedNames;
-        renderTags();
     }
+    const savedInactiveNames = localStorage.getItem('lunch_ladder_inactive_names');
+    if (savedInactiveNames) {
+        inactiveNames = JSON.parse(savedInactiveNames);
+    }
+    // Render after loading both
+    renderTags();
     const savedFoods = localStorage.getItem('lunch_ladder_foods');
     if (savedFoods) {
         foodCategories = JSON.parse(savedFoods);
@@ -63,6 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 function saveToStorage() {
     localStorage.setItem('lunch_ladder_names', JSON.stringify(names));
+    localStorage.setItem('lunch_ladder_inactive_names', JSON.stringify(inactiveNames));
 }
 
 function saveFoodsToStorage() {
@@ -80,20 +88,33 @@ function renderTags() {
         tag.className = 'name-tag';
         tag.innerHTML = `
             <span>${name}</span>
-            <div class="remove-tag" data-index="${index}">×</div>
+            <div class="remove-tag" data-type="active" data-index="${index}">×</div>
         `;
         nameTagsContainer.appendChild(tag);
+    });
+
+    inactiveTagsContainer.innerHTML = '';
+    inactiveNames.forEach((name, index) => {
+        const tag = document.createElement('div');
+        tag.className = 'name-tag inactive-tag';
+        tag.innerHTML = `
+            <span>${name}</span>
+            <div class="remove-tag" data-type="inactive" data-index="${index}">×</div>
+        `;
+        inactiveTagsContainer.appendChild(tag);
     });
 }
 
 // Add via input
 function addName() {
     const val = newNameInput.value.trim();
-    if (val && !names.includes(val)) {
+    if (val && !names.includes(val) && !inactiveNames.includes(val)) {
         names.push(val);
         newNameInput.value = '';
         saveToStorage();
         renderTags();
+    } else if (val) {
+        newNameInput.value = '';
     }
 }
 
@@ -103,29 +124,58 @@ newNameInput.addEventListener('keypress', (e) => {
 });
 
 clearNamesBtn.addEventListener('click', () => {
-    if (names.length > 0 && confirm('정말로 모든 참여자를 삭제하시겠습니까?')) {
+    if ((names.length > 0 || inactiveNames.length > 0) && confirm('정말로 모든 참여자를 삭제하시겠습니까?')) {
         names = [];
+        inactiveNames = [];
         saveToStorage();
         renderTags();
     }
 });
 
-// Remove via tag
-nameTagsContainer.addEventListener('click', (e) => {
+function handleTagClick(e, type) {
     if (e.target.classList.contains('remove-tag')) {
         const index = parseInt(e.target.dataset.index);
-        names.splice(index, 1);
+        if (type === 'active') {
+            names.splice(index, 1);
+        } else {
+            inactiveNames.splice(index, 1);
+        }
         saveToStorage();
         renderTags();
+        return;
     }
-});
+
+    const tag = e.target.closest('.name-tag');
+    if (tag) {
+        const removeBtn = tag.querySelector('.remove-tag');
+        if (removeBtn) {
+            const index = parseInt(removeBtn.dataset.index);
+            if (type === 'active') {
+                const [movedName] = names.splice(index, 1);
+                inactiveNames.push(movedName);
+            } else {
+                const [movedName] = inactiveNames.splice(index, 1);
+                names.push(movedName);
+            }
+            saveToStorage();
+            renderTags();
+        }
+    }
+}
+
+nameTagsContainer.addEventListener('click', (e) => handleTagClick(e, 'active'));
+inactiveTagsContainer.addEventListener('click', (e) => handleTagClick(e, 'inactive'));
 
 // Bulk Import
 importBtn.addEventListener('click', () => {
     const val = namesInput.value.trim();
     if (val) {
         const newNames = val.split(/[,\n]/).map(n => n.trim()).filter(n => n.length > 0);
-        names = [...new Set([...names, ...newNames])]; // Deduplicate
+        newNames.forEach(n => {
+            if (!names.includes(n) && !inactiveNames.includes(n)) {
+                names.push(n);
+            }
+        });
         namesInput.value = '';
         saveToStorage();
         renderTags();
