@@ -510,3 +510,270 @@ button:hover {
   .setup-card { padding: 1.5rem; }
   .controls { flex-direction: column; align-items: stretch; }
 }
+
+/* ─── Pots ─────────────────────────────────────────── */
+#new-pot-input {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  padding: 1rem;
+  color: white;
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+#new-pot-input:focus {
+  outline: none;
+  border-color: var(--secondary);
+}
+
+.no-mb {
+  margin-bottom: 0;
+}
+
+.pot-select {
+  background: rgba(0, 0, 0, 0.35);
+  color: white;
+  border: 1px solid var(--glass-border);
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 0.75rem;
+  padding: 0.1rem 0.25rem;
+  cursor: pointer;
+}
+
+.pot-select option {
+  background: #111a35;
+}
+
+.pot-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0.75rem;
+}
+
+.pot-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--glass-border);
+  border-top: 3px solid var(--secondary);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+}
+
+.pot-card.pot-over {
+  border-color: rgba(239, 68, 68, 0.6);
+}
+
+.pot-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.pot-header .remove-tag {
+  margin-left: auto;
+}
+
+.pot-count {
+  color: var(--text-dim);
+  font-size: 0.8rem;
+}
+
+.pot-members {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.pot-member {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 4px;
+  padding: 0.15rem 0.5rem;
+  font-size: 0.8rem;
+}
+
+.pot-member.benched {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+
+.pot-warning {
+  margin-top: 0.5rem;
+  color: #f87171;
+  font-size: 0.75rem;
+}
+
+.pot-badge {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0 0.4rem;
+  border-radius: 3px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #050a18;
+  vertical-align: middle;
+}
+
+/* ─── History ──────────────────────────────────────── */
+.history-option {
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.inline-label {
+  margin-bottom: 0;
+}
+
+.history-option input[type="number"] {
+  width: 70px;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.history-entry {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  padding: 0.6rem 0.9rem;
+  opacity: 0.6;
+}
+
+.history-entry.in-use {
+  opacity: 1;
+  border-color: rgba(110, 140, 250, 0.5);
+}
+
+.history-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.history-head .remove-tag {
+  margin-left: auto;
+}
+
+.history-badge {
+  background: var(--secondary);
+  color: #050a18;
+  font-size: 0.65rem;
+  font-weight: 700;
+  border-radius: 3px;
+  padding: 0.05rem 0.4rem;
+}
+
+.history-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+}
+
+.history-group b {
+  color: var(--secondary);
+  margin-right: 0.25rem;
+}
+
+.history-import {
+  margin-top: 1rem;
+}
+
+.history-import summary {
+  cursor: pointer;
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  margin-bottom: 0.75rem;
+}
+
+.history-import textarea {
+  min-height: 120px;
+  margin-bottom: 0.75rem;
+}
+
+.constraint-summary {
+  display: none;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1.25rem;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+  transform: none;
+}
+
+/* ─── History editing ─────────────────────────────── */
+.history-edit-btn {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: var(--text-dim);
+  padding: 0.15rem 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 4px;
+  margin-left: auto;
+}
+
+.history-edit-btn:hover {
+  color: white;
+  border-color: rgba(255, 255, 255, 0.4);
+  transform: none;
+  box-shadow: none;
+}
+
+.history-edit-btn + .remove-tag {
+  margin-left: 0.25rem;
+}
+
+.history-edited {
+  color: #f59e0b;
+  font-size: 0.7rem;
+}
+
+.history-entry.editing {
+  opacity: 1;
+  border-color: var(--secondary);
+}
+
+.history-date-input {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--glass-border);
+  border-radius: 4px;
+  color: white;
+  font-family: inherit;
+  padding: 0.25rem 0.5rem;
+  color-scheme: dark;
+}
+
+.history-edit-input {
+  min-height: 100px;
+  margin: 0.5rem 0;
+  font-size: 0.9rem;
+  padding: 0.6rem 0.75rem;
+}
+
+.history-edit-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.history-edit-actions .mini-btn {
+  padding: 0.4rem 1rem;
+  font-size: 0.85rem;
+}

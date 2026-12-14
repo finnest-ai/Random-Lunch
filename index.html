@@ -31,6 +31,35 @@
             </div>
 
             <div class="input-group">
+                <label>포트 관리 (같은 포트끼리는 같은 조 ❌)</label>
+                <div class="tag-input-container">
+                    <input type="text" id="new-pot-input" class="text-input" placeholder="포트 이름 입력... (예: 포트 1, 팀장, 개발팀)">
+                    <button id="add-pot-btn" class="mini-btn">추가</button>
+                </div>
+                <div class="sub-label">참여자 이름표의 드롭다운으로 포트를 지정하세요. 한 포트의 인원은 조 개수 이하여야 합니다.</div>
+                <div id="pot-board" class="pot-board">
+                    <!-- Pots will be injected here -->
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>지난 점심 기록 (#밥)</label>
+                <div class="number-input history-option">
+                    <label for="history-lookback" class="inline-label">최근</label>
+                    <input type="number" id="history-lookback" min="0" max="10" value="1">
+                    <span class="sub-label no-mb">회 동안 같은 조였던 사람끼리는 피하기 (0 = 사용 안 함)</span>
+                </div>
+                <div id="history-list" class="history-list">
+                    <!-- History will be injected here -->
+                </div>
+                <details class="history-import">
+                    <summary>#밥 채널 메시지 붙여넣어 기록 추가</summary>
+                    <textarea id="history-import-input" placeholder="슬랙 #밥 채널의 추첨 결과 메시지를 그대로 복사해 붙여넣으세요.&#10;그룹 1 — 🍚 한식&#10;김철수, 이영희, 박지민&#10;그룹 2&#10;..."></textarea>
+                    <button id="history-import-btn" class="mini-btn secondary-btn">기록 추가</button>
+                </details>
+            </div>
+
+            <div class="input-group">
                 <label for="names-input">대량 가져오기 (쉼표 구분)</label>
                 <textarea id="names-input" placeholder="김철수, 이영희, 박지민..."></textarea>
                 <button id="import-btn" class="mini-btn secondary-btn">가져오기</button>
@@ -69,12 +98,14 @@
     <div id="results-overlay">
         <div class="results-content">
             <h2>그룹 추첨 결과</h2>
+            <div id="constraint-summary" class="constraint-summary"></div>
             <div id="group-list" class="group-grid">
                 <!-- Results will be injected here -->
             </div>
             <div class="modal-footer">
                 <button id="spin-food-btn">🎰 음식 룰렛 돌리기!</button>
-                <button id="send-slack-btn" class="secondary-btn">Slack으로 결과 전송</button>
+                <button id="send-slack-btn" class="secondary-btn">Slack으로 결과 전송 (+기록)</button>
+                <button id="record-result-btn" class="secondary-btn">📌 기록만 하기</button>
                 <button class="close-btn" id="close-results">닫기 및 다시 시작</button>
             </div>
         </div>
