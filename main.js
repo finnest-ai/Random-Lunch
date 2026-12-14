@@ -117,24 +117,22 @@ function potColor(potName) {
     return idx >= 0 ? POT_COLORS[idx % POT_COLORS.length] : null;
 }
 
-function potSelectHtml(name) {
-    const current = potAssignments[name] || '';
-    const options = [`<option value="">포트 없음</option>`]
-        .concat(pots.map(p => `<option value="${escapeHtml(p)}" ${p === current ? 'selected' : ''}>${escapeHtml(p)}</option>`));
-    return `<select class="pot-select" data-name="${escapeHtml(name)}">${options.join('')}</select>`;
-}
-
 function buildNameTag(name, index, type) {
     const tag = document.createElement('div');
     tag.className = type === 'active' ? 'name-tag' : 'name-tag inactive-tag';
+    tag.draggable = true;
+    tag.dataset.dragName = name;
     const color = potColor(potAssignments[name]);
     if (color) tag.style.borderLeft = `4px solid ${color}`;
     tag.innerHTML = `
         <span>${escapeHtml(name)}</span>
-        ${pots.length > 0 ? potSelectHtml(name) : ''}
         <div class="remove-tag" data-type="${type}" data-index="${index}">×</div>
     `;
     return tag;
+}
+
+function potChipHtml(name, benched = false) {
+    return `<span class="pot-member${benched ? ' benched' : ''}" draggable="true" data-drag-name="${escapeHtml(name)}">${escapeHtml(name)}</span>`;
 }
 
 function getNumGroups() {
@@ -149,12 +147,30 @@ function renderPotBoard() {
         return;
     }
     const numGroups = getNumGroups();
+
+    // Drop zone for people without a pot
+    const unassigned = names.filter(n => !pots.includes(potAssignments[n]));
+    const unassignedCard = document.createElement('div');
+    unassignedCard.className = 'pot-card pot-unassigned';
+    unassignedCard.dataset.dropPot = '-1';
+    unassignedCard.innerHTML = `
+        <div class="pot-header">
+            <strong>미배정</strong>
+            <span class="pot-count">${unassigned.length}명</span>
+        </div>
+        <div class="pot-members">
+            ${unassigned.map(n => potChipHtml(n)).join('') || '<span class="sub-label no-mb">모두 배정됨 🎉</span>'}
+        </div>
+    `;
+    potBoard.appendChild(unassignedCard);
+
     pots.forEach((pot, i) => {
         const members = names.filter(n => potAssignments[n] === pot);
         const benched = inactiveNames.filter(n => potAssignments[n] === pot);
         const over = numGroups > 0 && members.length > numGroups;
         const card = document.createElement('div');
         card.className = 'pot-card' + (over ? ' pot-over' : '');
+        card.dataset.dropPot = String(i);
         card.style.borderTopColor = POT_COLORS[i % POT_COLORS.length];
         card.innerHTML = `
             <div class="pot-header">
@@ -163,8 +179,8 @@ function renderPotBoard() {
                 <div class="remove-tag" data-pot-index="${i}" title="포트 삭제">×</div>
             </div>
             <div class="pot-members">
-                ${members.map(n => `<span class="pot-member">${escapeHtml(n)}</span>`).join('') || '<span class="sub-label no-mb">비어 있음</span>'}
-                ${benched.map(n => `<span class="pot-member benched">${escapeHtml(n)}</span>`).join('')}
+                ${members.map(n => potChipHtml(n)).join('') || '<span class="sub-label no-mb">여기로 드래그하세요</span>'}
+                ${benched.map(n => potChipHtml(n, true)).join('')}
             </div>
             ${over ? '<div class="pot-warning">⚠️ 조 개수보다 많아서 일부는 같은 조가 될 수 있어요</div>' : ''}
         `;
@@ -200,14 +216,56 @@ potBoard.addEventListener('click', (e) => {
     renderTags();
 });
 
-function handlePotSelectChange(e) {
-    if (!e.target.classList.contains('pot-select')) return;
-    const name = e.target.dataset.name;
-    if (e.target.value) potAssignments[name] = e.target.value;
+// ─── Drag & drop people into pots ─────────────────────────────────────
+function setPot(name, potIndex) {
+    if (potIndex >= 0 && pots[potIndex]) potAssignments[name] = pots[potIndex];
     else delete potAssignments[name];
     saveToStorage();
     renderTags();
 }
+
+document.addEventListener('dragstart', (e) => {
+    const el = e.target.closest?.('[data-drag-name]');
+    if (!el) return;
+    e.dataTransfer.setData('text/plain', el.dataset.dragName);
+    e.dataTransfer.effectAllowed = 'move';
+    el.classList.add('dragging');
+    if (pots.length > 0) potBoard.classList.add('drag-active');
+});
+
+// The dragged chip may be re-rendered away on drop (so its dragend never bubbles), hence cleanup on drop too
+function clearDragState() {
+    document.querySelectorAll('.dragging').forEach(el => el.classList.remove('dragging'));
+    potBoard.classList.remove('drag-active');
+    potBoard.querySelectorAll('.drop-hover').forEach(c => c.classList.remove('drop-hover'));
+}
+
+document.addEventListener('dragend', clearDragState);
+document.addEventListener('drop', clearDragState);
+
+potBoard.addEventListener('dragover', (e) => {
+    const card = e.target.closest('[data-drop-pot]');
+    if (!card) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    potBoard.querySelectorAll('.drop-hover').forEach(c => c !== card && c.classList.remove('drop-hover'));
+    card.classList.add('drop-hover');
+});
+
+potBoard.addEventListener('dragleave', (e) => {
+    const card = e.target.closest('[data-drop-pot]');
+    if (card && !card.contains(e.relatedTarget)) card.classList.remove('drop-hover');
+});
+
+potBoard.addEventListener('drop', (e) => {
+    const card = e.target.closest('[data-drop-pot]');
+    if (!card) return;
+    e.preventDefault();
+    clearDragState();
+    const name = e.dataTransfer.getData('text/plain');
+    if (!name || (!names.includes(name) && !inactiveNames.includes(name))) return;
+    setPot(name, parseInt(card.dataset.dropPot));
+});
 
 groupSizeInput.addEventListener('input', renderPotBoard);
 
@@ -261,9 +319,6 @@ clearNamesBtn.addEventListener('click', () => {
 });
 
 function handleTagClick(e, type) {
-    // Pot dropdown lives inside the tag: don't toggle active/inactive when using it
-    if (e.target.closest('.pot-select')) return;
-
     if (e.target.classList.contains('remove-tag')) {
         const index = parseInt(e.target.dataset.index);
         const [removed] = type === 'active' ? names.splice(index, 1) : inactiveNames.splice(index, 1);
@@ -293,9 +348,6 @@ function handleTagClick(e, type) {
 
 nameTagsContainer.addEventListener('click', (e) => handleTagClick(e, 'active'));
 inactiveTagsContainer.addEventListener('click', (e) => handleTagClick(e, 'inactive'));
-nameTagsContainer.addEventListener('change', handlePotSelectChange);
-inactiveTagsContainer.addEventListener('change', handlePotSelectChange);
-
 // Bulk Import
 importBtn.addEventListener('click', () => {
     const val = namesInput.value.trim();

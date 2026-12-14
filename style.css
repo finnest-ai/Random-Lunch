@@ -532,21 +532,6 @@ button:hover {
   margin-bottom: 0;
 }
 
-.pot-select {
-  background: rgba(0, 0, 0, 0.35);
-  color: white;
-  border: 1px solid var(--glass-border);
-  border-radius: 4px;
-  font-family: inherit;
-  font-size: 0.75rem;
-  padding: 0.1rem 0.25rem;
-  cursor: pointer;
-}
-
-.pot-select option {
-  background: #111a35;
-}
-
 .pot-board {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
@@ -776,4 +761,38 @@ button:disabled {
 .history-edit-actions .mini-btn {
   padding: 0.4rem 1rem;
   font-size: 0.85rem;
+}
+
+/* ─── Drag & drop ─────────────────────────────────── */
+.name-tag[draggable="true"],
+.pot-member[draggable="true"] {
+  cursor: grab;
+}
+
+.dragging {
+  opacity: 0.4;
+}
+
+.pot-card {
+  min-height: 90px;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.pot-unassigned {
+  border-top-color: rgba(255, 255, 255, 0.25);
+  border-style: dashed;
+}
+
+.pot-board.drag-active .pot-card {
+  border-style: dashed;
+}
+
+.pot-card.drop-hover {
+  background: rgba(110, 140, 250, 0.12);
+  border-color: var(--secondary);
+  transform: scale(1.02);
+}
+
+.pot-member {
+  user-select: none;
 }
